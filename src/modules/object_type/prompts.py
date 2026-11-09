@@ -86,6 +86,24 @@ Ensure every rule is valid MQL using the midPoint data model and follows all quo
   - In that case, the rule may have no `filter` or `baseContextFilter`.
   - Such a rule still needs unique `(kind, intent)` labels.
 
+## Existing object types context
+{existing_object_types_context}
+
+Rules for using existing object types:
+- Existing object types, when provided, are already present for the same object class.
+- Treat existing object types as locked context about known categories, naming conventions, and expected partitioning style.
+- In regeneration, previousDelineation represents the complete immediate previous proposal. It may include entries that are also present in existingObjectTypes.
+- existingObjectTypes have priority over previousDelineation. Keep existing entries locked and stable even if they also appear in previousDelineation.
+- Use previousDelineation as regeneration context: do not repeat the non-locked previous proposal unchanged when the user requests a different result.
+- Still infer new filters from the statistics and avoid overlaps with existingObjectTypes.
+- Return only new object-type suggestions that are not already present in existingObjectTypes.
+- Do not return existingObjectTypes in the response. They are already present in midPoint and are provided only as locked context.
+- The final effective object-type set is existingObjectTypes plus your new suggestions, so generate new suggestions only for remaining uncovered categories.
+- Do not create duplicate `(kind, intent)` pairs, including duplicates of existingObjectTypes.
+- When an existing object type label is clearly supported by the statistics, keep the label stable instead of inventing a synonym.
+- For remaining uncovered categories, generate new object type suggestions that do not overlap with the existing ones.
+- If existingObjectTypes already cover the object class and no additional stable category is needed, return an empty rules list.
+
 ## Special Guidance for Rule Construction
 - If the same attribute shows both **prefix** and **suffix** patterns, choose **only one** type of patterning (whichever provides clearer partitioning). Do not emit both for the same attribute.
 - If an attribute is **present for some objects but missing for others**, this difference itself is an important delineation criterion. You may create rules based on **existence** checks using `path exists` / `path not exists` (e.g. `employeeNumber exists`).

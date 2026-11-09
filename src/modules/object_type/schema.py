@@ -196,6 +196,32 @@ class SuggestObjectTypeRequest(BaseModel):
                         "filterErrors": ["Unknown attribute ri:groupType"],
                     }
                 ],
+                "regenerateMode": "NEW_DATA_SPLIT",
+                "previousDelineation": [
+                    {
+                        "kind": "entitlement",
+                        "intent": "genericGroup",
+                        "displayName": "Generic Group",
+                        "description": "Entry from the complete previous proposal.",
+                        "filter": ['c:attributes/ri:dn contains "ou=Groups"'],
+                    }
+                ],
+                "existingObjectTypes": [
+                    {
+                        "kind": "entitlement",
+                        "intent": "critical",
+                        "displayName": "Critical Entitlements",
+                        "description": "Existing object type that should be kept stable.",
+                        "filter": ["c:attributes/ri:groupType = -2147483646.0"],
+                    },
+                    {
+                        "kind": "entitlement",
+                        "intent": "distribution",
+                        "displayName": "Distribution Entitlements",
+                        "description": "Existing object type that should be kept stable.",
+                        "filter": ["c:attributes/ri:groupType = 8.0"],
+                    },
+                ],
             }
         },
     )
@@ -215,7 +241,18 @@ class SuggestObjectTypeRequest(BaseModel):
     )
     previousDelineation: Optional[List["ObjectTypeSuggestion"]] = Field(
         default=None,
-        description="Previously suggested delineations; provided for NEW_DATA_SPLIT and NEW_FILTER modes to guide a different result.",
+        description=(
+            "Complete immediate previous object type proposal for regeneration. "
+            "It may include entries that are also present in existingObjectTypes; existingObjectTypes take precedence."
+        ),
+    )
+    existingObjectTypes: Optional[List["ObjectTypeSuggestion"]] = Field(
+        default=None,
+        description=(
+            "Existing object types for the same object class. "
+            "These are treated as locked context for naming and partitioning during generation, "
+            "but they are not returned again in the response."
+        ),
     )
 
 
