@@ -61,7 +61,7 @@ Here is the JSON item:
 ```
 """.strip()
 
-parser = PydanticOutputParser(pydantic_object=SuggestArchetypeResponse)
+parser: PydanticOutputParser[SuggestArchetypeResponse] = PydanticOutputParser(pydantic_object=SuggestArchetypeResponse)
 prompt = ChatPromptTemplate.from_messages(
     [
         ("system", suggest_archetype_system_prompt),
