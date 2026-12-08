@@ -4,6 +4,7 @@
 
 from fastapi import APIRouter
 
+from .modules.archetype.router import router as archetype_router
 from .modules.categorical_mapping.router import router as categorical_mapping_router
 from .modules.complex_pairing.router import router as complex_pairing_router
 from .modules.correlation.router import router as correlation_router
@@ -25,6 +26,7 @@ root_router.include_router(mapping_router, prefix="/mapping", tags=["mapping"])
 root_router.include_router(categorical_mapping_router, prefix="/mapping", tags=["mapping"])
 root_router.include_router(matching_router, prefix="/matching", tags=["matching"])
 root_router.include_router(focus_type_router, prefix="/focusType", tags=["focusType"])
+root_router.include_router(archetype_router, prefix="/archetype", tags=["archetype"])
 root_router.include_router(complex_pairing_router, prefix="/complexPairing", tags=["complexPairing"])
 root_router.include_router(extension_router, prefix="/extensionAttributes", tags=["extensionAttributes"])
 root_router.include_router(correlation_router, prefix="/correlation", tags=["correlation"])
