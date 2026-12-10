@@ -56,7 +56,7 @@ class InvalidValueException(HTTPException, ValueError):
     """
 
     def __init__(self, detail: Any):
-        LOGGER.debug("Invalid value: %s", detail)
+        LOGGER.debug("Invalid input value rejected")
         super().__init__(status_code=400, detail=detail)
 
 

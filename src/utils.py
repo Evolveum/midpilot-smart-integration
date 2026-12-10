@@ -108,22 +108,22 @@ def _quote_single_by_type(raw: str, type_str: str) -> str:
         try:
             int(v)  # Check if it's a valid integer.
             return v
-        except InvalidValueException:
-            raise InvalidValueException(f"Invalid integer {raw!r} for type {type_str}")
+        except ValueError:
+            raise InvalidValueException(f"Invalid integer {raw!r} for type {type_str}") from None
 
     if t in ("xsd:double", "xsd:float"):
         try:
             float(v)  # Check if it's a valid float
             return v
-        except InvalidValueException:
-            raise InvalidValueException(f"Invalid float {raw!r} for type {type_str}")
+        except ValueError:
+            raise InvalidValueException(f"Invalid float {raw!r} for type {type_str}") from None
 
     if t == "xsd:datetime":
         try:
             datetime.fromisoformat(v)  # Check if it's a valid datetime in iso format
             return v
-        except Exception as e:
-            raise InvalidValueException(f"Invalid datetime {raw!r}: {e}") from e
+        except ValueError:
+            raise InvalidValueException(f"Invalid datetime {raw!r} for type {type_str}") from None
 
     raise InvalidValueException(f"Unsupported XSD type: {type_str!r}")
 

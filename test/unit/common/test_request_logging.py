@@ -75,3 +75,18 @@ def test_unhandled_failure_logs_type_without_exception_contents(caplog):
     assert "error_type=RuntimeError" in caplog.text
     assert "sensitive payload" not in caplog.text
     assert request_id.get() == "-"
+
+
+def test_unhandled_failure_is_not_propagated_to_server():
+    app = create_api()
+
+    @app.get("/logging-failure")
+    async def endpoint():
+        raise RuntimeError("sensitive payload")
+
+    with TestClient(app) as client:
+        response = client.get("/logging-failure")
+
+    assert response.status_code == 500
+    assert response.text == "Internal Server Error"
+    assert response.headers["X-Request-ID"]

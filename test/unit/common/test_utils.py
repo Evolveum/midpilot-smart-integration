@@ -4,6 +4,7 @@
 
 import pytest
 
+from src.common.errors import InvalidValueException
 from src.utils import normalize_attr_name_for_mel, quote_by_type, strip_common_prefix
 
 
@@ -29,6 +30,21 @@ def test_quote_by_type_single_and_multivalued():
         quote_by_type(["notanint"], "xsd:int", multivalued=False)
     with pytest.raises(ValueError):
         quote_by_type(["2023-99-99"], "xsd:dateTime", multivalued=False)
+
+
+@pytest.mark.parametrize(
+    "raw, type_str, expected_detail",
+    [
+        ("notanint", "xsd:int", "Invalid integer 'notanint' for type xsd:int"),
+        ("notafloat", "xsd:double", "Invalid float 'notafloat' for type xsd:double"),
+        ("2023-99-99", "xsd:dateTime", "Invalid datetime '2023-99-99' for type xsd:dateTime"),
+    ],
+)
+def test_quote_by_type_invalid_value_detail_has_no_exception_message(raw, type_str, expected_detail):
+    with pytest.raises(InvalidValueException) as exc_info:
+        quote_by_type([raw], type_str, multivalued=False)
+    assert exc_info.value.status_code == 400
+    assert exc_info.value.detail == expected_detail
 
 
 # ---- normalize_attr_name_for_groovy tests ----

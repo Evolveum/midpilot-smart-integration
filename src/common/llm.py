@@ -106,8 +106,8 @@ def make_basic_chain(prompt: BasePromptTemplate, llm: ChatOpenAI, parser: BaseOu
             logger.warning("LLM chain cancelled")
             raise
 
-        except Exception:
-            logger.exception("LLM chain failed")
+        except Exception as exc:
+            logger.error("LLM chain failed: error_type=%s", type(exc).__name__)
             raise
 
     return RunnableLambda(_instrumented)

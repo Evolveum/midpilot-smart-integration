@@ -68,10 +68,10 @@ async def suggest_focus_type(req: SuggestFocusTypeRequest) -> SuggestFocusTypeRe
             config={"callbacks": [langfuse_handler]},
         )
     except OutputParserException as exc:
-        logger.exception("Output parsing failed: %s", exc)
+        logger.error("Output parsing failed: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc
     except Exception as exc:
-        logger.exception("LLM invocation failed: %s", exc)
+        logger.error("LLM invocation failed: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc
 
     return response

@@ -76,7 +76,7 @@ async def suggest_extension(req: SuggestExtensionRequest) -> SuggestExtensionRes
     try:
         parsed: ExtensionAttributes = await chain.ainvoke(variables, config={"callbacks": [langfuse_handler]})
     except OutputParserException as exc:
-        logger.exception("Extension suggestions output parsing failed: %s", exc)
+        logger.error("Extension suggestions output parsing failed: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc
 
     # Post-validation: keep only names that actually exist in the input, dedupe, preserve order

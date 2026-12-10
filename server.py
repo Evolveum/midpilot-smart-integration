@@ -3,6 +3,7 @@
 # Licensed under the EUPL-1.2 or later.
 
 import asyncio
+import logging
 
 from hypercorn.asyncio import serve
 from hypercorn.config import Config
@@ -13,6 +14,8 @@ from src.common.logger import setup_logging
 from src.config import config
 
 setup_logging()
+
+ACCESS_LOG_FORMAT = '"%(m)s %(U)s %(H)s" %(s)s %(b)s %(D)s'
 
 
 def run_application():
@@ -28,7 +31,9 @@ def run_application():
         hypercorn_config.certfile = config.app.ssl_certfile
         hypercorn_config.keyfile = config.app.ssl_keyfile
 
-    hypercorn_config.accesslog = "-" if config.logging.access_log else None
+    hypercorn_config.accesslog = logging.getLogger("hypercorn.access") if config.logging.access_log else None
+    hypercorn_config.access_log_format = ACCESS_LOG_FORMAT
+    hypercorn_config.errorlog = logging.getLogger("hypercorn.error")
     hypercorn_config.loglevel = config.logging.level.value.upper()
 
     if config.app.limit_max_requests:

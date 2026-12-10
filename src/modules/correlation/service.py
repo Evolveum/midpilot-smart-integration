@@ -74,7 +74,7 @@ async def suggest_extension_correlators(
     try:
         parsed = await chain.ainvoke(prompt_vars, config={"callbacks": [langfuse_handler]})
     except OutputParserException as exc:
-        logger.exception("Output parsing failed: %s", exc)
+        logger.error("Output parsing failed: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc
 
     # 4) Return as response model

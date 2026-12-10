@@ -54,12 +54,23 @@ Successful `/health` requests are logged only at `DEBUG`.
 Use `LOGGING__LEVEL=debug` to see request starts and LLM chain starts/completions,
 including chain duration. Application logs include a generated `request_id` to
 correlate processing within a request; responses handled by the request middleware
-also expose it in the `X-Request-ID` header. The new request summaries omit query
-parameters, headers, and request/response bodies. Existing module error logs may
-include exception details; `DEBUG` is not a payload-redaction setting.
+also expose it in the `X-Request-ID` header.
+
+Logs must not contain sensitive data:
+
+- Request summaries omit query parameters, headers, and request/response bodies.
+- Module error logs include only the exception type, never exception messages,
+  tracebacks, prompts, or LLM outputs (inspect those in Langfuse instead).
+- `LOGGING__LEVEL=debug` applies only to application loggers; third-party libraries
+  (e.g. `openai`, `httpx`, `langfuse`), which may log payloads or headers at `DEBUG`,
+  are capped at `INFO`, even when enabled via `OPENAI_LOG`, `LANGCHAIN_LOG`, or `LANGFUSE_DEBUG`.
+- As a last line of defense, all log records pass through a redaction filter that
+  masks credentials (e.g. `Authorization`, bearer tokens, API keys) and e-mail addresses.
 
 Hypercorn access logs are controlled separately with `LOGGING__ACCESS_LOG`
-(default `true`). Set it to `false` if the application request summaries are sufficient.
+(default `true`) and include only method, path (without query), protocol, status,
+size, and duration — no client IP, `Referer`, or `User-Agent`. Set it to `false`
+if the application request summaries are sufficient.
 Use `LOGGING__COLORS=true` for colored terminal output.
 
 ## Running with Docker

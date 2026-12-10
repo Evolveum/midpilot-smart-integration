@@ -32,7 +32,7 @@ async def suggest_archetype(request: SuggestArchetypeRequest) -> SuggestArchetyp
             config={"callbacks": [langfuse_handler]},
         )
     except Exception as exc:
-        logger.exception("Archetype suggestion failed")
+        logger.error("Archetype suggestion failed: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc
     if response.candidateId is not None and response.candidateId not in candidate_ids:
         return SuggestArchetypeResponse(candidateId=None, reason="No eligible recommendation was returned.")

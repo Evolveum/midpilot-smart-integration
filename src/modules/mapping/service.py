@@ -151,5 +151,5 @@ async def suggest_mapping_script(req: SuggestMappingRequest) -> SuggestMappingRe
         return resp
 
     except OutputParserException as exc:
-        logger.exception("Output parsing failed: %s", exc)
+        logger.error("Output parsing failed: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc

@@ -68,7 +68,7 @@ async def complex_pairing(req: Any) -> ComplexPairingResponse:
     try:
         verdict = await chain.ainvoke({"pairs_json": pairs_json}, config={"callbacks": [langfuse_handler]})
     except Exception as exc:
-        logger.exception("LLM chain failed in coarse_bk_match: %s", exc)
+        logger.error("LLM chain failed in coarse_bk_match: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc
 
     data = verdict.model_dump() if hasattr(verdict, "model_dump") else verdict

@@ -51,15 +51,15 @@ async def run_health_checks() -> HealthResponse:
         checks.append(CheckResult(name="llm", status=HealthStatus.OK))
     except Exception as e:
         logger.error("LLM provider is not reachable: %s", e)
-        checks.append(CheckResult(name="llm", status=HealthStatus.ERROR, error=str(e)))
+        checks.append(CheckResult(name="llm", status=HealthStatus.ERROR, error="LLM provider is not reachable"))
 
     if config.langfuse.tracing_enabled:
         try:
             langfuse.auth_check()
             checks.append(CheckResult(name="langfuse", status=HealthStatus.OK))
         except Exception as e:
-            logger.error("Langfuse health check failed: %s", e, exc_info=True)
-            checks.append(CheckResult(name="langfuse", status=HealthStatus.ERROR, error=str(e)))
+            logger.error("Langfuse health check failed: %s", e)
+            checks.append(CheckResult(name="langfuse", status=HealthStatus.ERROR, error="Langfuse health check failed"))
     else:
         checks.append(CheckResult(name="langfuse", status=HealthStatus.DISABLED))
 

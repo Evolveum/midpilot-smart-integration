@@ -7,7 +7,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from .common.errors import ServiceUnavailableException
 from .common.logger import request_id
@@ -62,7 +62,9 @@ def create_api() -> FastAPI:
                 (perf_counter() - started) * 1000,
                 type(exc).__name__,
             )
-            raise
+            return PlainTextResponse(
+                "Internal Server Error", status_code=500, headers={"X-Request-ID": request_id.get()}
+            )
         finally:
             request_id.reset(token)
 

@@ -78,7 +78,7 @@ async def match_midpoint_schema(
             config={"callbacks": [langfuse_handler]},
         )
     except OutputParserException as exc:
-        logger.exception("Output parsing failed: %s", exc)
+        logger.error("Output parsing failed: error_type=%s", type(exc).__name__)
         raise LLMResponseValidationException() from exc
 
     # 3. Build validity sets
