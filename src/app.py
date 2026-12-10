@@ -4,13 +4,12 @@
 
 import logging
 from time import perf_counter
-from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from .common.errors import ServiceUnavailableException
-from .common.logger import request_id
+from .common.telemetry import REQUEST_ID_HEADER, current_request_id, instrument_app
 from .config import config
 from .modules.health.schema import HealthResponse, HealthStatus
 from .modules.health.service import run_health_checks
@@ -27,17 +26,17 @@ def create_api() -> FastAPI:
     :return: Configured FastAPI instance.
     """
     app = FastAPI(title=config.app.title, version=get_version_info(), root_path=config.app.root_path)
+    instrument_app(app)
     app.include_router(root_router, prefix=config.app.api_base_url)
 
     @app.middleware("http")
     async def log_requests(request: Request, call_next) -> Response:
-        """Log request outcomes and correlate application logs without logging payloads."""
-        token = request_id.set(uuid4().hex)
+        """Log request outcomes and return the request id without logging payloads."""
         started = perf_counter()
         try:
             logger.debug("Request started: method=%s path=%s", request.method, request.url.path)
             response = await call_next(request)
-            response.headers["X-Request-ID"] = request_id.get()
+            response.headers[REQUEST_ID_HEADER] = current_request_id()
             level = logging.INFO
             if response.status_code >= 500:
                 level = logging.ERROR
@@ -63,10 +62,8 @@ def create_api() -> FastAPI:
                 type(exc).__name__,
             )
             return PlainTextResponse(
-                "Internal Server Error", status_code=500, headers={"X-Request-ID": request_id.get()}
+                "Internal Server Error", status_code=500, headers={REQUEST_ID_HEADER: current_request_id()}
             )
-        finally:
-            request_id.reset(token)
 
     @app.exception_handler(ServiceUnavailableException)
     async def service_unavailable_handler(request: Request, exc: ServiceUnavailableException) -> JSONResponse:
