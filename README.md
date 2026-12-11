@@ -52,9 +52,8 @@ HTTP method, path, status, and elapsed time until the response headers are avail
 Successful `/health` requests are logged only at `DEBUG`.
 
 Use `LOGGING__LEVEL=debug` to see request starts and LLM chain starts/completions,
-including chain duration. Application logs include a generated `request_id` to
-correlate processing within a request; responses handled by the request middleware
-also expose it in the `X-Request-ID` header.
+including chain duration. Every log record of a request carries its `request_id`,
+including the Hypercorn access log. See [Request tracing](#request-tracing).
 
 Logs must not contain sensitive data:
 
@@ -72,6 +71,24 @@ Hypercorn access logs are controlled separately with `LOGGING__ACCESS_LOG`
 size, and duration — no client IP, `Referer`, or `User-Agent`. Set it to `false`
 if the application request summaries are sufficient.
 Use `LOGGING__COLORS=true` for colored terminal output.
+
+### Request tracing
+
+Every request runs in one [OpenTelemetry](https://opentelemetry.io/) trace, and the trace id is the request id.
+The request id is written to every log record of the request as `request_id`.
+It is also returned in the `X-Request-ID` header of every response.
+
+The request id is taken from the first of these incoming headers that holds a valid value:
+
+| Header | Accepted value |
+|---|---|
+| `X-Request-ID` | 32 hex digits or a UUID |
+| `traceparent` | A [W3C Trace Context](https://www.w3.org/TR/trace-context/) header |
+
+Otherwise, a new id of 32 hex digits is generated. Values in other formats are ignored.
+A UUID is returned and logged in lower case and without dashes.
+
+No OpenTelemetry exporter is configured, so spans stay in the process.
 
 ## Running with Docker
 

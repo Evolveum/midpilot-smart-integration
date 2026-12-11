@@ -5,13 +5,11 @@
 import logging
 import re
 import sys
-from contextvars import ContextVar
 
 from colorlog import ColoredFormatter
 
+from src.common.telemetry import current_request_id
 from src.config import config
-
-request_id: ContextVar[str] = ContextVar("request_id", default="-")
 
 REDACTED = "[REDACTED]"
 
@@ -44,7 +42,7 @@ def redact(text: str) -> str:
 
 class RequestContextFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
-        record.request_id = request_id.get()
+        record.request_id = current_request_id()
         return True
 
 
