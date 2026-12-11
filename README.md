@@ -82,9 +82,8 @@ The request id is taken from the first of these incoming headers that holds a va
 
 | Header | Accepted value |
 |---|---|
-| `traceparent` | A [W3C Trace Context](https://www.w3.org/TR/trace-context/) header |
 | `X-Request-ID` | 32 hex digits or a UUID |
-| `X-Gravitee-Request-Id` | 32 hex digits or a UUID. Gravitee adds it to every request. |
+| `traceparent` | A [W3C Trace Context](https://www.w3.org/TR/trace-context/) header |
 
 Otherwise, a new id of 32 hex digits is generated. Values in other formats are ignored.
 A UUID is returned and logged in lower case and without dashes.

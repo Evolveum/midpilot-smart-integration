@@ -29,9 +29,6 @@ from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapProp
 
 REQUEST_ID_HEADER = "X-Request-ID"
 
-# Read in this order when no traceparent header is present. Gravitee adds its own request id to every request.
-_INCOMING_REQUEST_ID_HEADERS = (REQUEST_ID_HEADER, "X-Gravitee-Request-Id")
-
 _REQUEST_ID_FORMAT = re.compile(
     r"[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
     re.IGNORECASE,
@@ -45,7 +42,7 @@ _id_generator = RandomIdGenerator()
 
 class RequestIdPropagator(TextMapPropagator):
     """
-    Takes the trace id from a request id header when the traceparent header gave none.
+    Takes the trace id from the X-Request-ID header.
 
     A value of 32 hex digits or a UUID is accepted, because a trace id has 128 bits. Other values are ignored.
     The request id is not sent to other services, so nothing is injected.
@@ -59,21 +56,18 @@ class RequestIdPropagator(TextMapPropagator):
     ) -> Context:
         if context is None:
             context = Context()
-        if trace.get_current_span(context).get_span_context().is_valid:
+        trace_id = _parse_trace_id(getter.get(carrier, REQUEST_ID_HEADER))
+        if trace_id is None:
             return context
 
-        for header in _INCOMING_REQUEST_ID_HEADERS:
-            trace_id = _parse_trace_id(getter.get(carrier, header))
-            if trace_id is not None:
-                # Sampled, so the request is recorded as it is for a new trace.
-                parent = SpanContext(
-                    trace_id=trace_id,
-                    span_id=_id_generator.generate_span_id(),
-                    is_remote=True,
-                    trace_flags=TraceFlags(TraceFlags.SAMPLED),
-                )
-                return trace.set_span_in_context(NonRecordingSpan(parent), context)
-        return context
+        # Sampled, so the request is recorded as it is for a new trace.
+        parent = SpanContext(
+            trace_id=trace_id,
+            span_id=_id_generator.generate_span_id(),
+            is_remote=True,
+            trace_flags=TraceFlags(TraceFlags.SAMPLED),
+        )
+        return trace.set_span_in_context(NonRecordingSpan(parent), context)
 
     def inject(
         self,
@@ -85,12 +79,12 @@ class RequestIdPropagator(TextMapPropagator):
 
     @property
     def fields(self) -> set[str]:
-        return set(_INCOMING_REQUEST_ID_HEADERS)
+        return {REQUEST_ID_HEADER}
 
 
 def _parse_trace_id(values: list[str] | None) -> int | None:
     """
-    Returns the trace id held by a request id header, or None for a missing or invalid value.
+    Returns the trace id held by the X-Request-ID header, or None for a missing or invalid value.
     """
     if not values or not _REQUEST_ID_FORMAT.fullmatch(values[0]):
         return None
@@ -102,8 +96,9 @@ def instrument_app(app: FastAPI) -> None:
     """
     Runs every request of the application in its own OpenTelemetry trace.
 
-    The traceparent header is read first, then the request id headers.
+    The X-Request-ID header takes precedence over the traceparent header.
     """
+    # The propagators run in this order, and the last one that finds a trace id wins.
     set_global_textmap(CompositePropagator([TraceContextTextMapPropagator(), RequestIdPropagator()]))
     FastAPIInstrumentor.instrument_app(app, tracer_provider=_tracer_provider)
 
