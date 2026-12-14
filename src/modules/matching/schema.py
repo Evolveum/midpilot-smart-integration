@@ -114,8 +114,8 @@ class SchemaAttributeMatch(BaseModel):
     Note that for each attribute there may exist multiple matches.
     """
 
-    midPointAttribute: str = Field(..., description="MidPoint attribute name")
-    applicationAttribute: str = Field(..., description="Application attribute name")
+    midPointAttribute: str = Field(..., min_length=1, description="MidPoint attribute name")
+    applicationAttribute: str = Field(..., min_length=1, description="Application attribute name")
 
 
 class MatchSchemaResponse(BaseModel):

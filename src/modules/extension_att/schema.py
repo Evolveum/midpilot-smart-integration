@@ -2,7 +2,7 @@
 #
 # Licensed under the EUPL-1.2 or later.
 
-from typing import List
+from typing import Annotated, List
 
 from pydantic import BaseModel, Field
 
@@ -107,7 +107,7 @@ class SuggestExtensionResponse(BaseModel):
     attribute naming as provided in the input schema.
     """
 
-    extensionAttributes: List[str] = Field(
+    extensionAttributes: List[Annotated[str, Field(min_length=1)]] = Field(
         ...,
         description=(
             "List of resource attribute names returned as-is, e.g., "

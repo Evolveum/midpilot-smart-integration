@@ -54,7 +54,7 @@ class PatternCountStat(BaseModel):
 
     value: str = Field(..., description="The observed pattern value.")
     type: PatternTypeEnum = Field(..., description="The type of the pattern value.")
-    count: int = Field(..., description="Number of occurrences of this value.")
+    count: int = Field(..., ge=0, description="Number of occurrences of this value.")
 
 
 class ValueCountStat(BaseModel):
@@ -63,7 +63,7 @@ class ValueCountStat(BaseModel):
     """
 
     value: str = Field(..., description="The observed attribute value.")
-    count: int = Field(..., description="Number of occurrences of this value.")
+    count: int = Field(..., ge=0, description="Number of occurrences of this value.")
 
 
 class AttributeStat(BaseModel):
@@ -72,8 +72,8 @@ class AttributeStat(BaseModel):
     """
 
     ref: NormalizedPath = Field(..., description="Attribute reference or name.")
-    uniqueValueCount: int = Field(..., description="Number of unique values.")
-    missingValueCount: int = Field(..., description="Number of missing values.")
+    uniqueValueCount: int = Field(..., ge=0, description="Number of unique values.")
+    missingValueCount: int = Field(..., ge=0, description="Number of missing values.")
     valueCount: Optional[List[ValueCountStat]] = Field(
         None, description="Optional frequency counts for values (for top-N)."
     )
@@ -88,7 +88,7 @@ class TupleValueCount(BaseModel):
     """
 
     value: Tuple[str, str] = Field(..., description="The pair of values for two attributes.")
-    count: int = Field(..., description="Number of occurrences of this value pair.")
+    count: int = Field(..., ge=0, description="Number of occurrences of this value pair.")
 
 
 class AttributeTupleStat(BaseModel):
@@ -109,8 +109,8 @@ class Statistics(BaseModel):
     attributeTuple: Optional[List[AttributeTupleStat]] = Field(
         None, description="Optional cross-attribute tuple statistics."
     )
-    size: int = Field(..., description="Total number of records.")
-    coverage: float = Field(..., description="Proportion of records covered (0.0–1.0).")
+    size: int = Field(..., ge=0, description="Total number of records.")
+    coverage: float = Field(..., ge=0.0, le=1.0, description="Proportion of records covered (0.0–1.0).")
     timestamp: Optional[str] = Field(None, description="ISO timestamp when statistics were computed.")
 
 

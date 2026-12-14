@@ -57,10 +57,12 @@ class BaseSchemaAttribute(BaseModel):
     )
     minOccurs: int = Field(
         ...,
+        ge=0,
         description="Optional minimum number of occurrences of this attribute.",
     )
     maxOccurs: int = Field(
         ...,
+        ge=-1,
         description="Optional maximum number of occurrences of this attribute.",
     )
 

@@ -16,7 +16,7 @@ class AttributeValueCount(BaseModel):
     """
 
     value: str = Field(..., description="The observed attribute value.")
-    count: int = Field(..., description="Number of occurrences of this value.")
+    count: int = Field(..., ge=0, description="Number of occurrences of this value.")
 
 
 class SuggestCategoricalMappingRequest(BaseModel):

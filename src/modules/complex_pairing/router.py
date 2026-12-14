@@ -2,12 +2,11 @@
 #
 # Licensed under the EUPL-1.2 or later.
 
-from fastapi import APIRouter
-
+from ...common.langfuse import ObservableAPIRouter
 from . import service
 from .schema import ComplexPairingRequest, ComplexPairingResponse
 
-router = APIRouter()
+router = ObservableAPIRouter()
 
 
 @router.post("/complexPairing", response_model=ComplexPairingResponse)

@@ -6,10 +6,12 @@ import logging
 from time import perf_counter
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import ResponseValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from .common.errors import ServiceUnavailableException
 from .common.telemetry import REQUEST_ID_HEADER, current_request_id, instrument_app
+from .common.validation import ValidatedRoute, summarize_validation_errors
 from .config import config
 from .modules.health.schema import HealthResponse, HealthStatus
 from .modules.health.service import run_health_checks
@@ -26,6 +28,7 @@ def create_api() -> FastAPI:
     :return: Configured FastAPI instance.
     """
     app = FastAPI(title=config.app.title, version=get_version_info(), root_path=config.app.root_path)
+    app.router.route_class = ValidatedRoute
     instrument_app(app)
     app.include_router(root_router, prefix=config.app.api_base_url)
 
@@ -68,6 +71,16 @@ def create_api() -> FastAPI:
     @app.exception_handler(ServiceUnavailableException)
     async def service_unavailable_handler(request: Request, exc: ServiceUnavailableException) -> JSONResponse:
         return JSONResponse(content=exc.detail, status_code=exc.status_code)
+
+    @app.exception_handler(ResponseValidationError)
+    async def response_validation_handler(request: Request, exc: ResponseValidationError) -> JSONResponse:
+        logger.error(
+            "Response validation failed: method=%s path=%s errors=%s",
+            request.method,
+            request.url.path,
+            summarize_validation_errors(exc.errors()),
+        )
+        return JSONResponse(content={"detail": "Response Validation Error"}, status_code=500)
 
     @app.get("/health")
     async def health() -> HealthResponse:

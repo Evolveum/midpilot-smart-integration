@@ -23,7 +23,7 @@ class AttributeValue(BaseModel):
 class Record(BaseModel):
     """One record on a side, identified by a stable identifier."""
 
-    identifier: str = Field(..., description="Opaque, side-local ID (e.g., '1', 'A1', 'M77').")
+    identifier: str = Field(..., min_length=1, description="Opaque, side-local ID (e.g., '1', 'A1', 'M77').")
     content: List[AttributeValue] = Field(..., min_length=1, description="Attribute-value entries for this record.")
 
 
@@ -189,9 +189,11 @@ class ComplexPairingRequest(BaseModel):
 class IdMapping(BaseModel):
     """Mapping from one midPoint record ID to one Application record ID."""
 
-    midPointIdentifier: str = Field(..., description="Identifier from the MidPoint side.", alias="midPointIdentifier")
+    midPointIdentifier: str = Field(
+        ..., min_length=1, description="Identifier from the MidPoint side.", alias="midPointIdentifier"
+    )
     applicationIdentifier: str = Field(
-        ..., description="Identifier from the Application side.", alias="applicationIdentifier"
+        ..., min_length=1, description="Identifier from the Application side.", alias="applicationIdentifier"
     )
 
 

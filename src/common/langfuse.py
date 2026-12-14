@@ -9,11 +9,11 @@ from typing import Callable
 
 import httpx
 from fastapi import APIRouter, Request, Response
-from fastapi.routing import APIRoute
 from langfuse import Langfuse, propagate_attributes
 from langfuse.langchain import CallbackHandler
 
 from ..config import config
+from .validation import ValidatedRoute
 
 """Langfuse integration functions, used for development and testing purposes"""
 
@@ -51,7 +51,7 @@ langfuse = Langfuse(
 langfuse_handler = CallbackHandler(public_key=config.langfuse.public_key)
 
 
-class ObservedRoute(APIRoute):
+class ObservedRoute(ValidatedRoute):
     """
     Custom API route that starts new langfuse trace and automatically observes request and response.
     """
@@ -60,7 +60,10 @@ class ObservedRoute(APIRoute):
         original_route_handler = super().get_route_handler()
 
         async def custom_route_handler(request: Request) -> Response:
-            request_json = await request.json()
+            try:
+                request_json = await request.json()
+            except ValueError:
+                request_json = None
             with langfuse.start_as_current_observation(name="api_request", input=request_json) as span:
                 with propagate_attributes(trace_name=request.url.path, tags=["smart_integration"]):
                     response: Response = await original_route_handler(request)
